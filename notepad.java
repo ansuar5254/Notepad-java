@@ -2,6 +2,8 @@ import javax.swing.*;
 import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.FileWriter;
+import java.io.IOException;
 
 public class notepad {
     public static void main(String[] args) {
@@ -14,12 +16,40 @@ public class notepad {
         JMenuBar menuBar = new JMenuBar();
         JMenu fileBar = new JMenu("File");
         JMenuItem exitItem = new JMenuItem("Exit");
+        JMenuItem savItem = new JMenuItem("Save");
+        JMenuItem openItem = new JMenuItem("Open");
+        fileBar.add(savItem);
+        fileBar.add(openItem);
         fileBar.add(exitItem);
         menuBar.add(fileBar);
         frame.setJMenuBar(menuBar);
         exitItem.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e){
                 System.exit(0);
+            }
+        });
+        savItem.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e){
+              JFileChooser fileChooser = new JFileChooser();
+              int result = fileChooser.showSaveDialog(frame);
+              if (result == JFileChooser.APPROVE_OPTION){
+                try{
+                    String filepath = fileChooser.getSelectedFile().getAbsolutePath();
+                    if(!filepath.endsWith(".txt")){
+                        filepath = filepath + ".txt";
+                    }
+                    FileWriter writer = new FileWriter(filepath);
+                    writer.write(textarea.getText());
+                    writer.close();
+                    JOptionPane.showMessageDialog(frame, "File saved successfully");
+
+
+                } catch(IOException error){
+                    JOptionPane.showMessageDialog(frame,"Error Saving File" + error.getMessage());
+                }
+                
+              }
+
             }
         });
         frame.add(scrolbar);
